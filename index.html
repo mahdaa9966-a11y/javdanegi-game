@@ -1,0 +1,318 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>سفر به سوی جاودانگی</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:18px;
+ font-family:Tahoma,Arial,sans-serif;
+ background:linear-gradient(145deg,#071d2b,#104b58,#087f83);
+ color:white;text-align:center;min-height:100vh
+}
+.container{max-width:750px;margin:auto}
+h1{color:#8df5dc;font-size:30px}
+h2{color:#a7f5e5}
+.panel{
+ background:#123d4a;border:1px solid #42cbb6;
+ border-radius:20px;padding:20px;margin:15px 0;
+ box-shadow:0 8px 25px #00151d66
+}
+button{
+ border:0;border-radius:12px;padding:13px 20px;
+ margin:6px;font-size:16px;font-weight:bold;
+ cursor:pointer;background:#54d7bd;color:#07343c
+}
+button:disabled{opacity:.5}
+input{
+ padding:12px;border-radius:10px;border:0;
+ width:85%;max-width:260px;font-size:16px;text-align:center
+}
+.team{display:inline-block;background:#205666;padding:12px;
+ margin:5px;border-radius:12px;min-width:125px}
+.question{font-size:21px;line-height:2}
+.option{
+ display:block;width:100%;margin:10px 0;
+ background:#e4fffa;color:#103c47;text-align:right
+}
+.option:hover{background:#a4f0dc}
+.correct{background:#36b879!important;color:white}
+.wrong{background:#d75c68!important;color:white}
+.small{color:#bce9e3;font-size:13px}
+.hidden{display:none}
+#timer{font-size:25px;color:#ffdc8c}
+#feedback{font-size:18px;line-height:2}
+table{width:100%;border-collapse:collapse}
+td,th{padding:12px;border-bottom:1px solid #4a8290}
+.gold{color:#ffdc80}
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="panel">
+<h1>✨ سفر به سوی جاودانگی ✨</h1>
+<h2>مسابقه آموزشی دینی دهم</h2>
+<p>درس سوم: به سوی جاودانگی</p>
+<p class="small">چهار گروه، سه مرحله و یک قهرمان نهایی!</p>
+</div>
+
+<section id="setup" class="panel">
+<h2>🏆 معرفی گروه‌ها</h2>
+<p>نام چهار گروه را وارد کنید:</p>
+<div id="teamInputs"></div>
+<br>
+<button onclick="startGame()">شروع مسابقه 🚀</button>
+</section>
+
+<section id="game" class="panel hidden">
+<h2 id="roundTitle"></h2>
+<div id="teams"></div>
+<p id="turn"></p>
+<p id="timer">۲۰</p>
+<h3 id="number"></h3>
+<div class="question" id="question"></div>
+<div id="options"></div>
+<div id="feedback"></div>
+<button id="next" class="hidden" onclick="nextQuestion()">سؤال بعدی ←</button>
+</section>
+
+<section id="result" class="panel hidden">
+<h1>🎉 پایان مسابقه 🎉</h1>
+<h2 id="winner"></h2>
+<div id="ranking"></div>
+<button onclick="location.reload()">شروع دوباره 🔄</button>
+</section>
+
+</div>
+
+<script>
+const questions = [
+{
+q:"۱. منظور از جاودانگی چیست؟",
+a:["زندگی همیشگی","زندگی کوتاه","فراموش شدن","پایان همه چیز"],
+c:0,e:"جاودانگی به معنای باقی‌ماندن و پایان‌ناپذیری است."
+},
+{
+q:"۲. کدام گزینه درباره مرگ در نگاه دینی درست‌تر است؟",
+a:["پایان کامل انسان","انتقال از دنیا به مرحله‌ای دیگر از زندگی","از بین رفتن همه اعمال","پایان مسئولیت انسان در همه مراحل"],
+c:1,e:"در نگاه دینی، مرگ پایان زندگی انسان نیست."
+},
+{
+q:"۳. زندگی دنیا نسبت به زندگی آخرت چگونه است؟",
+a:["تنها مرحله زندگی انسان است","مرحله‌ای محدود از زندگی انسان است","هیچ ارتباطی با آخرت ندارد","همیشه بدون تغییر است"],
+c:1,e:"دنیا مرحله‌ای از مسیر زندگی انسان است."
+},
+{
+q:"۴. کدام مورد به زندگی پس از مرگ مربوط است؟",
+a:["معاد","خواب روزانه","مسافرت","کودکی"],
+c:0,e:"معاد به بازگشت انسان برای زندگی پس از مرگ اشاره دارد."
+},
+{
+q:"۵. کدام گزینه نشان‌دهنده مسئولیت‌پذیری انسان است؟",
+a:["بی‌توجهی به اعمال","انجام کار بدون فکر","توجه به نتیجه رفتارها","نادیده گرفتن حقوق دیگران"],
+c:2,e:"انسان نسبت به انتخاب‌ها و اعمال خود مسئول است."
+},
+{
+q:"۶. چرا رفتار انسان در دنیا اهمیت دارد؟",
+a:["چون هیچ نتیجه‌ای ندارد","چون بر سرنوشت او اثر می‌گذارد","فقط برای دیگران مهم است","چون همیشه فراموش می‌شود"],
+c:1,e:"اعمال و انتخاب‌های انسان در سرنوشت او اثر دارند."
+},
+{
+q:"۷. کدام گزینه نمونه‌ای از کار نیک است؟",
+a:["ظلم به دیگران","کمک به نیازمندان","دروغ‌گویی","پایمال کردن حق دیگران"],
+c:1,e:"کمک به دیگران نمونه‌ای از رفتار نیک است."
+},
+{
+q:"۸. کدام گزینه با باور به آخرت هماهنگ‌تر است؟",
+a:["بی‌تفاوتی نسبت به اعمال","پذیرش مسئولیت رفتارها","نادیده گرفتن عدالت","فراموش کردن نیکی"],
+c:1,e:"باور به آخرت، توجه به مسئولیت و نتیجه اعمال را تقویت می‌کند."
+},
+{
+q:"۹. معاد به چه معناست؟",
+a:["بازگشت و زنده‌شدن پس از مرگ","پایان زندگی","آغاز کودکی","تغییر فصل‌ها"],
+c:0,e:"معاد یعنی بازگشت انسان برای زندگی پس از مرگ."
+},
+{
+q:"۱۰. کدام ویژگی با زندگی آخرت ارتباط دارد؟",
+a:["محدود بودن به چند سال","ماندگاری","تکرار روزهای مدرسه","وابستگی به ساعت"],
+c:1,e:"زندگی آخرت در آموزه‌های دینی، زندگی پایدار و ماندگار است."
+},
+{
+q:"۱۱. توجه به حسابرسی اعمال چه اثری دارد؟",
+a:["افزایش بی‌مسئولیتی","تشویق به دقت در رفتار","بی‌اهمیت شدن عدالت","فراموشی وظایف"],
+c:1,e:"توجه به حسابرسی، انسان را به مراقبت از رفتار خود دعوت می‌کند."
+},
+{
+q:"۱۲. کدام رفتار با عدالت سازگار است؟",
+a:["تبعیض","پایمال کردن حق","رعایت حقوق دیگران","ظلم"],
+c:2,e:"رعایت حقوق دیگران از نشانه‌های عدالت است."
+},
+{
+q:"۱۳. کدام گزینه نمونه‌ای از اثر باور به آخرت است؟",
+a:["بی‌توجهی به دیگران","تلاش برای انجام کارهای نیک","فرار از مسئولیت","ناامیدی از اصلاح رفتار"],
+c:1,e:"باور به آخرت می‌تواند انگیزه انجام نیکی‌ها باشد."
+},
+{
+q:"۱۴. چرا انسان باید در انتخاب‌های خود دقت کند؟",
+a:["چون انتخاب‌ها بی‌اثرند","چون انتخاب‌ها پیامد دارند","چون دیگران همیشه تصمیم می‌گیرند","چون مسئولیتی ندارد"],
+c:1,e:"هر انتخاب می‌تواند پیامدهای مهمی داشته باشد."
+},
+{
+q:"۱۵. کدام گزینه با امید به زندگی پس از مرگ سازگار است؟",
+a:["بی‌هدفی","ناامیدی همیشگی","تلاش برای رشد و نیکی","بی‌تفاوتی"],
+c:2,e:"امید به زندگی پس از مرگ با تلاش برای نیکی و رشد همراه است."
+},
+{
+q:"۱۶. کدام مورد می‌تواند به اصلاح رفتار انسان کمک کند؟",
+a:["محاسبه و بررسی اعمال","نادیده گرفتن اشتباهات","سرزنش بی‌دلیل دیگران","فراموش کردن مسئولیت"],
+c:0,e:"بررسی رفتارها به شناخت اشتباهات و اصلاح آن‌ها کمک می‌کند."
+},
+{
+q:"۱۷. کدام گزینه نمونه‌ای از مسئولیت اخلاقی است؟",
+a:["رعایت امانت","خیانت","تهمت","ظلم"],
+c:0,e:"امانت‌داری یکی از رفتارهای اخلاقی پسندیده است."
+},
+{
+q:"۱۸. توجه به آخرت باید چه تغییری در زندگی انسان ایجاد کند؟",
+a:["ترک همه مسئولیت‌ها","بی‌توجهی به دنیا","هدفمند شدن رفتارها","نادیده گرفتن دیگران"],
+c:2,e:"این باور می‌تواند به زندگی انسان جهت و هدف بدهد."
+},
+{
+q:"۱۹. کدام رفتار با باور به پاداش و نتیجه اعمال هماهنگ است؟",
+a:["انجام کار نیک","ظلم به دیگران","دروغ‌گویی","پایمال کردن حق مردم"],
+c:0,e:"انجام کارهای نیک با توجه به نتیجه اعمال هماهنگ است."
+},
+{
+q:"۲۰. ⭐ سؤال طلایی: کدام جمله پیام اصلی این مسابقه را بهتر بیان می‌کند؟",
+a:["زندگی فقط به دنیا محدود است","اعمال انسان اهمیت و نتیجه دارند","رفتار انسان بی‌اهمیت است","هیچ انتخابی اثری ندارد"],
+c:1,e:"انسان باید با آگاهی و مسئولیت زندگی کند و به نتیجه اعمال خود توجه داشته باشد."
+}
+];
+
+let names=["گروه اول","گروه دوم","گروه سوم","گروه چهارم"];
+let scores=[0,0,0,0];
+let current=0;
+let timerValue=20;
+let clock=null;
+let answered=false;
+
+const rounds=[
+{title:"مرحله اول: شروع سفر 🌱",start:0,end:7},
+{title:"مرحله دوم: مسیر آگاهی 🌟",start:8,end:15},
+{title:"مرحله سوم: قهرمانان دانش 🏆",start:16,end:18},
+{title:"مرحله طلایی ⭐",start:19,end:19}
+];
+
+const inputs=document.getElementById("teamInputs");
+names.forEach((n,i)=>{
+inputs.innerHTML+=`<p><input id="team${i}" value="${n}" maxlength="20"></p>`;
+});
+
+function startGame(){
+ names=names.map((n,i)=>document.getElementById("team"+i).value.trim()||n);
+ document.getElementById("setup").classList.add("hidden");
+ document.getElementById("game").classList.remove("hidden");
+ renderTeams();
+ showQuestion();
+}
+
+function renderTeams(){
+ document.getElementById("teams").innerHTML=names.map((n,i)=>
+ `<div class="team">${n}<br><b>${scores[i]} امتیاز</b></div>`
+ ).join("");
+}
+
+function showQuestion(){
+ answered=false;
+ clearInterval(clock);
+ let q=questions[current];
+ let round=rounds.find(r=>current>=r.start&&current<=r.end);
+ let team=current%4;
+
+ document.getElementById("roundTitle").innerText=round.title;
+ document.getElementById("turn").innerText="نوبت پاسخ‌گویی: "+names[team];
+ document.getElementById("number").innerText=
+ "سؤال "+(current+1)+" از ۲۰";
+ document.getElementById("question").innerText=q.q;
+ document.getElementById("feedback").innerText="";
+ document.getElementById("next").classList.add("hidden");
+
+ document.getElementById("options").innerHTML=q.a.map((a,i)=>
+ `<button class="option" onclick="chooseAnswer(${i})">${["الف","ب","ج","د"][i]}) ${a}</button>`
+ ).join("");
+
+ timerValue=20;
+ document.getElementById("timer").innerText="⏳ "+timerValue;
+ clock=setInterval(()=>{
+ timerValue--;
+ document.getElementById("timer").innerText="⏳ "+timerValue;
+ if(timerValue<=0){
+ clearInterval(clock);
+ if(!answered) chooseAnswer(-1);
+ }
+ },1000);
+}
+
+function chooseAnswer(choice){
+ if(answered)return;
+ answered=true;
+ clearInterval(clock);
+
+ let q=questions[current];
+ let team=current%4;
+ let buttons=document.querySelectorAll(".option");
+
+ buttons.forEach((b,i)=>{
+ b.disabled=true;
+ if(i===q.c)b.classList.add("correct");
+ if(i===choice&&choice!==q.c)b.classList.add("wrong");
+ });
+
+ let points=current===19?30:10;
+ if(choice===q.c){
+ scores[team]+=points;
+ document.getElementById("feedback").innerHTML=
+ "🎉 آفرین! پاسخ درست بود. <br>+"+points+" امتیاز<br>"+q.e;
+ }else{
+ document.getElementById("feedback").innerHTML=
+ (choice===-1?"⏰ زمان تمام شد!":"❌ پاسخ درست نبود.")+
+ "<br>پاسخ صحیح: "+q.a[q.c]+"<br>"+q.e;
+ }
+ renderTeams();
+ document.getElementById("next").classList.remove("hidden");
+ document.getElementById("next").innerText=
+ current===19?"دیدن نتیجه نهایی 🏆":"سؤال بعدی ←";
+}
+
+function nextQuestion(){
+ current++;
+ if(current>=questions.length){
+ finish();
+ }else{
+ showQuestion();
+ }
+}
+
+function finish(){
+ clearInterval(clock);
+ document.getElementById("game").classList.add("hidden");
+ document.getElementById("result").classList.remove("hidden");
+
+ let order=names.map((n,i)=>({name:n,score:scores[i]}))
+ .sort((a,b)=>b.score-a.score);
+
+ document.getElementById("winner").innerHTML=
+ "🥇 قهرمان مسابقه: "+order[0].name;
+
+ document.getElementById("ranking").innerHTML=
+ "<table><tr><th>رتبه</th><th>گروه</th><th>امتیاز</th></tr>"+
+ order.map((t,i)=>`<tr><td>${["🥇","🥈","🥉","۴"][i]}</td><td>${t.name}</td><td>${t.score}</td></tr>`).join("")+
+ "</table>";
+}
+</script>
+</body>
+</html>
